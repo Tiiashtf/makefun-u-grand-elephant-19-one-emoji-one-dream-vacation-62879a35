@@ -29,6 +29,15 @@ def main() -> int:
             os.remove(path)
     with open(OUTPUT_FILE, "w", encoding="utf-8", newline="") as f:
         f.write(EMOJI)
+    # Read back and verify: the gate needs UTF-8 text of 1 to 8
+    # characters, not only white space. Fail loudly rather than
+    # silently submitting a broken entry.
+    with open(OUTPUT_FILE, encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != EMOJI or not (1 <= len(written) <= 8) or not written.strip():
+        print(f"verification failed: wrote {written!r}", file=sys.stderr)
+        return 1
+    print(f"wrote {OUTPUT_FILE}: {written!r} ({len(written.encode('utf-8'))} bytes)")
     return 0
 
 
